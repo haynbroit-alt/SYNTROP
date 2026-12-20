@@ -11,6 +11,7 @@ from typing import Sequence
 from syntrop.economics import PROFILES, stress_test
 from syntrop.glotec import compare_prediction, fetch_latest_glotec
 from syntrop.live import DEFAULT_STATUS_URL, fetch_live_status
+from syntrop import oracle as _oracle
 
 
 def _cmd_status(args: argparse.Namespace) -> int:
@@ -95,6 +96,20 @@ def _cmd_economics(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_oracle_cycle(args: argparse.Namespace) -> int:
+    res = _oracle.run_cycle(args.ledger, args.status)
+    st = res["status"]
+    print(json.dumps({"appended": len(res["appended"]), "latest_prediction": st["latest_prediction"],
+                      "rolling_metrics": st["rolling_metrics"]}, indent=2, ensure_ascii=False))
+    return 0 if st["rolling_metrics"]["chain_valid"] else 1
+
+
+def _cmd_oracle_verify(args: argparse.Namespace) -> int:
+    ok, count, head, errors = _oracle.verify_chain(args.ledger)
+    print(json.dumps({"chain_valid": ok, "entries": count, "head_hash": head, "errors": errors}, indent=2))
+    return 0 if ok else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="syntrop", description="SYNTROP verification, GloTEC, and economics CLI.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -122,6 +137,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_econ.add_argument("--electricity-price", type=float, default=None)
     p_econ.add_argument("--json", action="store_true", help="Emit machine-readable JSON")
     p_econ.set_defaults(func=_cmd_economics)
+
+    p_oc = sub.add_parser("oracle-cycle", help="Run one live oracle cycle (score due predictions, emit +3h forecast)")
+    p_oc.add_argument("--ledger", default="data/live_ledger.jsonl")
+    p_oc.add_argument("--status", default="data/live_status.json")
+    p_oc.set_defaults(func=_cmd_oracle_cycle)
+
+    p_ov = sub.add_parser("oracle-verify", help="Verify the SHA-256 hash chain of the live ledger")
+    p_ov.add_argument("--ledger", default="data/live_ledger.jsonl")
+    p_ov.set_defaults(func=_cmd_oracle_verify)
 
     return parser
 
