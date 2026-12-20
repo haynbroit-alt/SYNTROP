@@ -1,0 +1,99 @@
+{
+  "generated": "2026-12-20",
+  "system": "SYNTROP réel v1",
+  "states": {
+    "capteurs_tec_glotec": "OPÉRATIONNEL",
+    "kp_gfz": "OPÉRATIONNEL",
+    "jepa_latent": "EN TEST",
+    "energie_libre": "EN TEST",
+    "swire_signature": "OPÉRATIONNEL",
+    "x402_reglement": "NON CONSTRUIT",
+    "capteurs_telephone_natifs": "NON CONSTRUIT",
+    "validation_independante": "NON CONSTRUIT",
+    "perception_tec_v2": "OPÉRATIONNEL",
+    "modele_monde": "EN TEST",
+    "anticipation_multi_horizon": "EN TEST",
+    "autonomie_controlee": "EN TEST"
+  },
+  "data": {
+    "rows": 168,
+    "from": "2026-11-29T09:05:00Z",
+    "to": "2026-12-20T06:05:00Z",
+    "source": "NOAA SWPC GloTEC + GFZ Kp"
+  },
+  "test_unseen": {
+    "jepa": {
+      "mae_tecu": 1.9486,
+      "rmse_tecu": 2.5928,
+      "bias_tecu": 0.6993,
+      "n": 32
+    },
+    "persistence": {
+      "mae_tecu": 2.5903,
+      "rmse_tecu": 3.0136,
+      "bias_tecu": 0.0469,
+      "n": 32
+    },
+    "ridge_direct": {
+      "mae_tecu": 1.8604,
+      "rmse_tecu": 2.273,
+      "bias_tecu": -0.1876,
+      "n": 32
+    }
+  },
+  "free_energy": {
+    "sigma_tecu": 2.5396,
+    "test_mean_F": 1.4532,
+    "val_q95_F": 2.7602,
+    "test_anomalies": 4,
+    "test_n": 32
+  },
+  "next_prediction": {
+    "issued_from_observation": "2026-12-20T06:05:00Z",
+    "target_time_utc": "2026-12-20T09:05:00Z",
+    "tec_tecu_predicted": 12.477,
+    "sigma_tecu": 2.54,
+    "status": "EN ATTENTE D'OBSERVATION - à vérifier quand la carte GloTEC du target existe"
+  },
+  "ledger_last_hash": "fdca0139822b3877f03277effe4713b1144994fdd85232678fd7299c3f641789",
+  "honesty": "JEPA bat la persistance sur test jamais vu, perd contre ridge direct. Aucun paiement x402. GloTEC = assimilation de mesures GNSS, pas mesure brute locale.",
+  "evolution": {
+    "data_rows": 248,
+    "horizons": {
+      "+3h": {
+        "selected_by_cv": "ensemble_ridge_jepa",
+        "cv_mae_selected": 1.3446,
+        "test_mae_selected": 1.3083,
+        "test_mae_ridge_enrichi": 1.2073,
+        "test_mae_jepa_residuel": 1.9514,
+        "coverage_q90": 0.8936
+      },
+      "+6h": {
+        "selected_by_cv": "ridge_enrichi",
+        "cv_mae_selected": 1.5517,
+        "test_mae_selected": 1.0317,
+        "test_mae_ridge_enrichi": 1.0317,
+        "test_mae_jepa_residuel": 2.1094,
+        "coverage_q90": 0.9787
+      },
+      "+12h": {
+        "selected_by_cv": "ridge_v1",
+        "cv_mae_selected": 1.4997,
+        "test_mae_selected": 1.3649,
+        "test_mae_ridge_enrichi": 1.1595,
+        "test_mae_jepa_residuel": 2.0194,
+        "coverage_q90": 0.9362
+      },
+      "+24h": {
+        "selected_by_cv": "persistance",
+        "cv_mae_selected": 1.5733,
+        "test_mae_selected": 1.5359,
+        "test_mae_ridge_enrichi": 1.5018,
+        "test_mae_jepa_residuel": 2.1914,
+        "coverage_q90": 0.913
+      }
+    },
+    "next_experiment": "densifier perception (cadence 1h) et réentraîner JEPA résiduel sur cet horizon, sélection CV inchangée",
+    "honesty": "Sélection en CV walk-forward, test final jamais utilisé pour choisir. JEPA seul ne bat pas ridge; ensemble meilleur en CV +3h, ridge meilleur sur test final. Aucun modèle promu au-delà de la sélection CV."
+  }
+}
