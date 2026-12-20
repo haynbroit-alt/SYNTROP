@@ -6,15 +6,15 @@ main{flex:1;display:grid;place-items:center;text-align:center;padding:16px}
 #orb.on{box-shadow:0 0 90px #f5c86b99;transform:scale(1.05)}
 #msg{min-height:48px;color:#c7d2fe;margin-top:18px;line-height:1.45}
 footer{padding:12px 14px calc(14px + env(safe-area-inset-bottom))}
-button{border:0;border-radius:18px;padding:16px;font-size:17px;font-weight:800}
+button{border:0;border-radius:18px;padding:16px;font-size:17px;font-weight:800;min-height:52px;cursor:pointer}button:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}button:disabled{opacity:.55}
 #go{width:100%;background:#f5c86b;color:#191204}
-.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}.row button{background:#16213d;color:#eef2ff;padding:12px 4px;font-size:14px}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}.row button{background:#16213d;color:#eef2ff;padding:12px 4px;font-size:15px}.row button[aria-expanded="true"]{background:#f5c86b;color:#191204}#note{text-align:center;margin:8px 0 0}#close{float:right;background:#26365e;color:#fff;padding:8px 14px;min-height:44px;border-radius:12px}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #sheet{display:none;background:#101a30;border-radius:20px;padding:16px;margin-bottom:10px;max-height:46dvh;overflow:auto;line-height:1.5;font-size:15px}
 select{width:100%;padding:13px;border-radius:12px;font-size:16px;margin:8px 0}small{color:#9fb0d8}
 </style></head><body>
-<header><div>SYN<span>TROP</span></div><div>◉</div></header>
-<main><div><div id="orb"></div><p id="msg">Ton téléphone devient un capteur du monde.<br><small>Simulation honnête. Aucun argent réel.</small></p></div></main>
-<footer><div id="sheet"></div>
+<header><div>SYN<span>TROP</span></div><div aria-label="simulation">◉</div></header>
+<main><div><div id="orb" aria-hidden="true"></div><p id="msg" role="status" aria-live="polite">Ton téléphone devient un capteur du monde.<br><small>Simulation honnête. Aucun argent réel.</small></p></div></main>
+<footer><div id="sheet" role="region" aria-label="Détail"></div>
 <button id="go">▶ Activer mon nœud</button>
-<div class="row"><button data-p="capteurs">Capteurs</button><button data-p="argent">Argent</button><button data-p="preuve">Preuve</button></div>
+<div class="row"><button data-p="capteurs" aria-expanded="false">Capteurs</button><button data-p="argent" aria-expanded="false">Argent</button><button data-p="preuve" aria-expanded="false">Preuve</button></div><p id="note"><small>Position arrondie demandée à l’activation. Refus accepté, rien n’est envoyé.</small></p>
 </footer><script type="module" src="app.js"></script></body></html>
