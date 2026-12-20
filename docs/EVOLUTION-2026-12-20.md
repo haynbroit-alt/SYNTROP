@@ -68,7 +68,7 @@ demande au facilitateur `POST /verify` (lecture seule) puis `POST /settle`
 modifiables), `GET /supported` liste schémas/réseaux. Coinbase CDP exige un
 compte et des clés API ; x402.org = testnets. Ici : challenge v2 déjà en ligne
 (402, accepts vide), **règlement NON CONSTRUIT** — il faut payTo du propriétaire,
-choix du facilitateur et autorisation explicite de Lhassan avant toute
+choix du facilitateur et autorisation explicite du propriétaire avant toute
 transaction, même testnet avec vrais fonds. Aucun paiement prétendu.
 
 ## États
