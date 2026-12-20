@@ -1,0 +1,9 @@
+{
+  "alg": "ECDSA-P256-SHA256",
+  "jwk": {
+    "kty": "EC",
+    "x": "_e0loip59jOO1lO-JpIFuauclYV0PdlTtMr7rDXjc8I",
+    "y": "QuUNenc17QdG37Rb4qCHVR2txwt1nRfOy9J_9J1ojy4",
+    "crv": "P-256"
+  }
+}

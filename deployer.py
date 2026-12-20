@@ -5,9 +5,11 @@ Aucun secret ici : passe par le connecteur Cloudflare de Muse."""
 import base64, json, pathlib, subprocess, sys
 racine = pathlib.Path(__file__).parent
 noms = ['index.html', 'app.js', 'logic.js', 'sw.js', 'manifest.webmanifest', 'icon.svg']
+fichiers_extra = {'status.json': (racine/'data'/'status.json').read_text()}
+pubkey = json.loads((racine/'data'/'public_key.json').read_text())['jwk']
 binaires = {n: base64.b64encode((racine / n).read_bytes()).decode() for n in ['icon-192.png','icon-512.png']}
-fichiers = {n: (racine / n).read_text() for n in noms}
-code_worker = (racine / 'worker.js').read_text().replace('__FICHIERS__', json.dumps(fichiers)).replace('__BINAIRES__', json.dumps(binaires))
+fichiers = {n: (racine / n).read_text() for n in noms}; fichiers.update(fichiers_extra)
+code_worker = (racine / 'worker.js').read_text().replace('__FICHIERS__', json.dumps(fichiers)).replace('__BINAIRES__', json.dumps(binaires)).replace('__PUBKEY__', json.dumps(pubkey))
 code = """
 async () => {
   const code = %s;

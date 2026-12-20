@@ -23,6 +23,12 @@ async function sensors(askGeo){
 go.onclick=async()=>{
  if(busy)return;busy=true;go.disabled=true;go.textContent="Je sens le monde…";
  orb.classList.add("on");msg.textContent="Je sens le monde…";navigator.vibrate?.(40);
+ try{const st=await (await fetch("status.json")).json();
+  msg.replaceChildren();
+  line(msg,`∎ TEC réel NOAA · test jamais vu MAE ${st.test_unseen.jepa.mae_tecu} TECU`);
+  line(msg,`Prédiction ${st.next_prediction.target_time_utc} : ${st.next_prediction.tec_tecu_predicted} TECU, signée, en attente d'observation.`,true);
+  go.textContent="↻ Revoir la preuve réelle";navigator.vibrate?.([30,50,30]);return;
+ }catch(e){/* repli local ci-dessous */}
  try{const s=await sensors(true),c=cycle();
   const frame={quand:new Date().toISOString(),capteurs:s,cycle:c,prix:"0,0025 USDC simulé"};
   frame.sceau=seal(frame);journal.push(frame);journal=journal.slice(-50);save();
@@ -36,7 +42,10 @@ go.onclick=async()=>{
 document.querySelectorAll("[data-p]").forEach(b=>b.onclick=async()=>{
  const p=b.dataset.p;if(openPanel===p){closeSheet();return;}
  openPanel=p;document.querySelectorAll("[data-p]").forEach(x=>x.setAttribute("aria-expanded",String(x===b)));
- if(p==="capteurs"){const s=await sensors(false);
+ if(p==="capteurs"){try{const st=await (await fetch("status.json")).json();
+  show("États réels (4 états)",body=>{Object.entries(st.states).forEach(([k,v])=>line(body,`${k} : ${v}`));
+   line(body,st.honesty,true);});return;}catch{}
+  const s=await sensors(false);
   show("Capteurs réels de ce téléphone",body=>{
    line(body,`Position arrondie : ${s.geo}`);line(body,`Batterie : ${s.batt}`);
    line(body,`Réseau : ${s.reseau}`);line(body,`Mouvement : ${s.mouvement}`);
@@ -46,7 +55,14 @@ document.querySelectorAll("[data-p]").forEach(b=>b.onclick=async()=>{
     body.firstChild.textContent=`Position arrondie : ${s2.geo}`;ask.disabled=false;};
    body.append(ask);
    line(body,"GNSS brut L1/L5, baromètre et CellInfo demandent une appli Android native. Ici, simulation dite comme telle.",true);});}
- if(p==="argent"){show("Est-ce rentable ?",body=>{
+ if(p==="argent"){try{const st=await (await fetch("status.json")).json();
+  show("Prédiction TEC +3 h",body=>{
+   line(body,`Cible ${st.next_prediction.target_time_utc} : ${st.next_prediction.tec_tecu_predicted} TECU ± ${st.next_prediction.sigma_tecu}`);
+   line(body,`Test jamais vu : JEPA MAE ${st.test_unseen.jepa.mae_tecu} · persistance ${st.test_unseen.persistence.mae_tecu} · ridge ${st.test_unseen.ridge_direct.mae_tecu} TECU`);
+   line(body,`Énergie libre test moyenne ${st.free_energy.test_mean_F}, anomalies ${st.free_energy.test_anomalies}/${st.free_energy.test_n}`);
+   line(body,`Registre signé : ${st.ledger_last_hash}`,true);
+   line(body,"x402 : règlement NON CONSTRUIT, aucun paiement sans autorisation.",true);});return;}catch{}
+  show("Est-ce rentable ?",body=>{
    const sel=document.createElement("select");sel.setAttribute("aria-label","Type de nœud");
    [["mono","Téléphone acheté, 1 appli"],["recycle","Recyclé + oracles"],["flagship","Flagship neuf"],
     ["minipc","Mini-PC"],["edge","Edge industriel"]].forEach(([v,t])=>{

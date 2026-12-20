@@ -1,0 +1,12 @@
+{
+  "source": "NOAA SWPC GloTEC geojson_2d_urt",
+  "index_url": "https://services.swpc.noaa.gov/products/glotec/geojson_2d_urt.json",
+  "cell_lon_lat": [
+    2.5,
+    43.75
+  ],
+  "rows": 168,
+  "from": "2026-11-29T09:05:00Z",
+  "to": "2026-12-20T06:05:00Z",
+  "note": "GloTEC = modèle d'assimilation de mesures GNSS réelles; quality_flag = observations ingérées. Pas une mesure brute locale."
+}

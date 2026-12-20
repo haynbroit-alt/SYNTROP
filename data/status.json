@@ -1,0 +1,56 @@
+{
+  "generated": "2026-12-20",
+  "system": "SYNTROP réel v1",
+  "states": {
+    "capteurs_tec_glotec": "OPÉRATIONNEL",
+    "kp_gfz": "OPÉRATIONNEL",
+    "jepa_latent": "EN TEST",
+    "energie_libre": "EN TEST",
+    "swire_signature": "OPÉRATIONNEL",
+    "x402_reglement": "NON CONSTRUIT",
+    "capteurs_telephone_natifs": "NON CONSTRUIT",
+    "validation_independante": "NON CONSTRUIT"
+  },
+  "data": {
+    "rows": 168,
+    "from": "2026-11-29T09:05:00Z",
+    "to": "2026-12-20T06:05:00Z",
+    "source": "NOAA SWPC GloTEC + GFZ Kp"
+  },
+  "test_unseen": {
+    "jepa": {
+      "mae_tecu": 1.9486,
+      "rmse_tecu": 2.5928,
+      "bias_tecu": 0.6993,
+      "n": 32
+    },
+    "persistence": {
+      "mae_tecu": 2.5903,
+      "rmse_tecu": 3.0136,
+      "bias_tecu": 0.0469,
+      "n": 32
+    },
+    "ridge_direct": {
+      "mae_tecu": 1.8604,
+      "rmse_tecu": 2.273,
+      "bias_tecu": -0.1876,
+      "n": 32
+    }
+  },
+  "free_energy": {
+    "sigma_tecu": 2.5396,
+    "test_mean_F": 1.4532,
+    "val_q95_F": 2.7602,
+    "test_anomalies": 4,
+    "test_n": 32
+  },
+  "next_prediction": {
+    "issued_from_observation": "2026-12-20T06:05:00Z",
+    "target_time_utc": "2026-12-20T09:05:00Z",
+    "tec_tecu_predicted": 12.477,
+    "sigma_tecu": 2.54,
+    "status": "EN ATTENTE D'OBSERVATION - à vérifier quand la carte GloTEC du target existe"
+  },
+  "ledger_last_hash": "fdca0139822b3877f03277effe4713b1144994fdd85232678fd7299c3f641789",
+  "honesty": "JEPA bat la persistance sur test jamais vu, perd contre ridge direct. Aucun paiement x402. GloTEC = assimilation de mesures GNSS, pas mesure brute locale."
+}
