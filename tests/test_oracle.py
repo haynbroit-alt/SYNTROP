@@ -1,5 +1,7 @@
+import hashlib
 import json
 from datetime import datetime, timezone
+from pathlib import Path
 
 import pytest
 
@@ -123,7 +125,51 @@ def test_cli_smoke(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(oracle.run_cycle, "__kwdefaults__",
                         {**oracle.run_cycle.__kwdefaults__, "fetch_obs": oracle.fetch_observation, "fetch_kp_fn": oracle.fetch_kp})
     led, st = str(tmp_path / "l.jsonl"), str(tmp_path / "s.json")
-    assert main(["oracle-cycle", "--ledger", led, "--status", st]) == 0
-    assert main(["oracle-verify", "--ledger", led]) == 0
+    assert main(["oracle-cycle", "--ledger", led, "--status", st, "--no-tsa"]) == 0
+    assert main(["oracle-verify", "--ledger", led, "--no-tsa"]) == 0
     out = capsys.readouterr().out
     assert '"chain_valid": true' in out
+
+
+def test_cli_smoke_with_mocked_tsa(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(oracle, "fetch_observation", obs("2026-12-20T12:00:00Z", 10.0))
+    monkeypatch.setattr(oracle, "fetch_kp", kp(None))
+
+    def fake_tsa(digest_hex: str, out_path: Path) -> dict:
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_bytes(b"MOCK-TSR-" + digest_hex.encode("ascii"))
+        return {
+            "provider": "freetsa",
+            "tsa_url": "https://freetsa.org/tsr",
+            "entry_hash": digest_hex,
+            "tsr_path": str(out_path),
+            "tsr_sha256": hashlib.sha256(out_path.read_bytes()).hexdigest(),
+            "tsa_gen_time_utc": "2026-12-20T18:50:00Z",
+            "status": "granted",
+        }
+
+    def fake_verify(tsr_path: Path, expected_digest: str) -> tuple[bool, dict]:
+        raw = Path(tsr_path).read_bytes()
+        ok = raw == (b"MOCK-TSR-" + expected_digest.encode("ascii"))
+        return ok, {"tsr_sha256": hashlib.sha256(raw).hexdigest(), "errors": [] if ok else ["mismatch"]}
+
+    monkeypatch.setattr(oracle, "verify_rfc3161_token", fake_verify)
+    monkeypatch.setattr(
+        oracle.run_cycle,
+        "__kwdefaults__",
+        {
+            **oracle.run_cycle.__kwdefaults__,
+            "fetch_obs": oracle.fetch_observation,
+            "fetch_kp_fn": oracle.fetch_kp,
+            "request_tsa_fn": fake_tsa,
+        },
+    )
+
+    led, st = str(tmp_path / "l.jsonl"), str(tmp_path / "s.json")
+    tdir, tidx = str(tmp_path / "tsa"), str(tmp_path / "tsa_index.jsonl")
+    assert main(["oracle-cycle", "--ledger", led, "--status", st, "--tsa-dir", tdir, "--tsa-index", tidx]) == 0
+    assert main(["oracle-verify", "--ledger", led, "--tsa-dir", tdir, "--tsa-index", tidx]) == 0
+    out = capsys.readouterr().out
+    assert '"chain_valid": true' in out
+    assert '"tsa_valid": true' in out
+    assert '"tsa_verified_count": 1' in out
