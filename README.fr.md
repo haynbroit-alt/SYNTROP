@@ -86,7 +86,7 @@ La sélection de modèle s'effectue uniquement par validation croisée walk-forw
 ## Démarrage rapide
 
 ```bash
-git clone https://github.com/haynbroit-alt/syntrop.git
+git clone https://github.com/haynbroit-alt/SYNTROP.git
 cd syntrop
 pip install -e ".[dev]"
 
@@ -95,6 +95,16 @@ python -m syntrop glotec
 python -m syntrop economics --profile syntrop-1 --b2b-utilization 0.5 --afrr-discount 0.4
 pytest -v
 ```
+
+## Structure du dépôt
+
+Ce dépôt réunit le **Worker Cloudflare en production** ([syntrop.lasto.workers.dev](https://syntrop.lasto.workers.dev/)), le **package Python de vérification et de simulation économique** ainsi que la documentation technique :
+
+- `worker.js`, `index.html`, `app.js`, `logic.js`, `sw.js` — Worker Cloudflare, interface PWA et point de vérification S-WIRE ECDSA P-256 (`/swire/verify`).
+- `real/` — Collecte réelle NOAA GloTEC / GFZ Kp (`fetch_tec.py`, `fetch_tec_v2.py`), évolution walk-forward (`evolve.py`, `model.py`), signature S-WIRE (`swire.mjs`) et générateur de challenge x402 désactivé (`x402.mjs`).
+- `src/syntrop/` — CLI Python 3.10+ sans dépendance (`syntrop status`, `syntrop glotec`, `syntrop economics`).
+- `docs/` — Spécifications complètes (`01`–`04`) et audits terrain (`AUDIT-REEL-2026-12-20.md`, `EVOLUTION-2026-12-20.md`, `EXAMEN-2026-12-20.md`).
+- `tests/` — Suites de tests automatisés Node (`test_logic.mjs`, `test_real.mjs`) et Python pytest (`test_*.py`), exécutées en CI GitHub Actions.
 
 ## Liens
 

@@ -36,7 +36,7 @@ syntrop-econ = "syntrop.cli:main_economics"
 
 [project.urls]
 Homepage = "https://syntrop.lasto.workers.dev/"
-Repository = "https://github.com/haynbroit-alt/syntrop"
+Repository = "https://github.com/haynbroit-alt/SYNTROP"
 "Hugging Face Space" = "https://huggingface.co/spaces/novarys-data/syntrop"
 "Hugging Face Dataset" = "https://huggingface.co/datasets/novarys-data/syntrop-ionosphere-ledger"
 

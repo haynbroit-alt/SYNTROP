@@ -125,7 +125,7 @@ Read the detailed engineering specifications in [`docs/`](docs/):
 ## Quickstart (Zero-Dependency Python 3.10+ CLI)
 
 ```bash
-git clone https://github.com/haynbroit-alt/syntrop.git
+git clone https://github.com/haynbroit-alt/SYNTROP.git
 cd syntrop
 pip install -e ".[dev]"
 
@@ -143,6 +143,16 @@ pytest -v
 ```
 
 ---
+
+## Repository Layout
+
+This repository combines the **live Cloudflare Worker** powering [syntrop.lasto.workers.dev](https://syntrop.lasto.workers.dev/) with the **Python verification & economics package** and architectural documentation:
+
+- `worker.js`, `index.html`, `app.js`, `logic.js`, `sw.js` — Live Cloudflare Worker, PWA frontend, and S-WIRE ECDSA P-256 verification endpoint (`/swire/verify`).
+- `real/` — Live NOAA GloTEC / GFZ Kp data collection (`fetch_tec.py`, `fetch_tec_v2.py`), walk-forward model evolution (`evolve.py`, `model.py`), S-WIRE signing (`swire.mjs`), and disabled x402 challenge builder (`x402.mjs`).
+- `src/syntrop/` — Zero-dependency Python 3.10+ verification CLI (`syntrop status`, `syntrop glotec`, `syntrop economics`).
+- `docs/` — Full architecture, mesh, economics, and benchmark specifications (`01`–`04`) plus live field audit reports (`AUDIT-REEL-2026-12-20.md`, `EVOLUTION-2026-12-20.md`, `EXAMEN-2026-12-20.md`).
+- `tests/` — Automated Node test suites (`test_logic.mjs`, `test_real.mjs`) and Python pytest suite (`test_*.py`), all verified in GitHub Actions CI.
 
 ## Ecosystem Links
 
