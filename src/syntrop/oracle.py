@@ -5,6 +5,7 @@ Each cycle:
 2. Scores every earlier prediction whose target time has passed (verification records).
 3. Emits a new +3 h baseline forecast for the Montpellier cell [2.5, 43.75].
 4. Appends everything to an append-only SHA-256 hash-chained JSONL ledger.
+5. Optionally anchors each entry_hash with an independent third-party RFC 3161 TSA token (.tsr).
 
 Forecast formula (transparent baseline, NOT a neural network):
     slope = (tec_now - tec_prev) / hours_between   (0.0 on the bootstrap cycle)
@@ -22,13 +23,18 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import math
 import os
 import urllib.request
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from typing import Any, Callable
 
 from syntrop.glotec import NOAA_BASE_URL, compute_glotec_stats, fetch_glotec_index
+from syntrop.tsa import request_rfc3161_timestamp, verify_rfc3161_token
+
+logger = logging.getLogger(__name__)
 
 KP_URL = f"{NOAA_BASE_URL}/products/noaa-planetary-k-index.json"
 TARGET_LON, TARGET_LAT = 2.5, 43.75
@@ -139,8 +145,26 @@ def entry_hash(entry: dict[str, Any]) -> str:
     return hashlib.sha256(canon.encode("utf-8")).hexdigest()
 
 
+def entry_id_for(entry: dict[str, Any]) -> str:
+    """Filesystem-safe deterministic entry identifier for .tsr proof filenames."""
+    etype = entry.get("type")
+    pid = str(entry.get("prediction_id") or "")
+    if etype == "prediction" and pid:
+        return pid.replace(":", "")
+    if etype == "verification" and pid:
+        return f"V-{pid}".replace(":", "")
+    return str(entry.get("entry_hash") or "entry")[:16]
+
+
 def read_ledger(path: str) -> list[dict[str, Any]]:
     if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as fh:
+        return [json.loads(line) for line in fh if line.strip()]
+
+
+def read_tsa_index(path: str | None) -> list[dict[str, Any]]:
+    if not path or not os.path.exists(path):
         return []
     with open(path, encoding="utf-8") as fh:
         return [json.loads(line) for line in fh if line.strip()]
@@ -173,12 +197,127 @@ def verify_chain(ledger_path: str) -> tuple[bool, int, str, list[str]]:
     return (not errors), count, prev, errors
 
 
+def verify_tsa_index(
+    ledger_path: str,
+    tsa_index_path: str,
+    tsa_dir: str | None = None,
+) -> tuple[bool, int, list[str]]:
+    """Verify every RFC 3161 .tsr proof in tsa_index_path against ledger_path entry_hashes."""
+    errors: list[str] = []
+    if not os.path.exists(tsa_index_path):
+        return True, 0, []
+
+    ledger_hashes = {e["entry_hash"]: e for e in read_ledger(ledger_path) if "entry_hash" in e}
+    verified = 0
+    with open(tsa_index_path, encoding="utf-8") as fh:
+        for i, line in enumerate(fh, 1):
+            if not line.strip():
+                continue
+            try:
+                rec = json.loads(line)
+            except json.JSONDecodeError as exc:
+                errors.append(f"tsa index line {i}: invalid JSON ({exc.msg})")
+                continue
+
+            if rec.get("status") != "granted":
+                errors.append(f"tsa index line {i}: non-granted status {rec.get('status')!r}")
+                continue
+
+            ehash = rec.get("entry_hash", "")
+            if ehash not in ledger_hashes:
+                errors.append(f"tsa index line {i}: entry_hash {ehash!r} not found in ledger")
+                continue
+
+            raw_tsr_path = rec.get("tsr_path", "")
+            tsr_path = Path(raw_tsr_path)
+            if not tsr_path.exists() and tsa_dir:
+                alt = Path(tsa_dir) / Path(raw_tsr_path).name
+                if alt.exists():
+                    tsr_path = alt
+
+            ok, info = verify_rfc3161_token(tsr_path, ehash)
+            if not ok:
+                errors.append(
+                    f"tsa index line {i} ({rec.get('entry_id', ehash[:12])}): "
+                    f"{'; '.join(info.get('errors', ['invalid']))}"
+                )
+                continue
+
+            recorded_sha = rec.get("tsr_sha256")
+            if recorded_sha and info.get("tsr_sha256") != recorded_sha:
+                errors.append(
+                    f"tsa index line {i} ({rec.get('entry_id', ehash[:12])}): tsr_sha256 mismatch"
+                )
+                continue
+
+            verified += 1
+
+    return (not errors), verified, errors
+
+
 def _append(entries: list[dict[str, Any]], new: list[dict[str, Any]], record: dict[str, Any]) -> dict[str, Any]:
     prev = (new or entries)[-1]["entry_hash"] if (new or entries) else GENESIS_HASH
     record["prev_hash"] = prev
     record["entry_hash"] = entry_hash(record)
     new.append(record)
     return record
+
+
+def _anchor_entries(
+    targets: list[dict[str, Any]],
+    tsa_dir: str,
+    tsa_index_path: str,
+    now_utc: str,
+    request_tsa_fn: Callable[..., dict[str, Any]],
+) -> tuple[list[dict[str, Any]], str]:
+    """Anchor unanchored ledger entries via RFC 3161 TSA; fail-open on transient network outages."""
+    existing = read_tsa_index(tsa_index_path)
+    anchored_hashes = {r["entry_hash"] for r in existing if r.get("status") == "granted"}
+
+    dedup_targets: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for entry in targets:
+        h = entry["entry_hash"]
+        if h in anchored_hashes or h in seen:
+            continue
+        seen.add(h)
+        dedup_targets.append(entry)
+
+    if not dedup_targets:
+        return [], ("granted" if anchored_hashes else "none")
+
+    os.makedirs(tsa_dir, exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.abspath(tsa_index_path)), exist_ok=True)
+
+    proofs: list[dict[str, Any]] = []
+    had_failure = False
+    for entry in dedup_targets:
+        eid = entry_id_for(entry)
+        tsr_path = Path(tsa_dir) / f"{eid}.tsr"
+        try:
+            res = request_tsa_fn(entry["entry_hash"], tsr_path)
+            record = {
+                "entry_id": eid,
+                "entry_type": entry.get("type"),
+                "prediction_id": entry.get("prediction_id"),
+                "entry_hash": entry["entry_hash"],
+                "provider": res["provider"],
+                "tsa_url": res["tsa_url"],
+                "tsr_path": str(tsr_path).replace("\\", "/"),
+                "tsr_sha256": res["tsr_sha256"],
+                "tsa_gen_time_utc": res["tsa_gen_time_utc"],
+                "status": "granted",
+                "anchored_utc": now_utc,
+            }
+            with open(tsa_index_path, "a", encoding="utf-8") as fh:
+                fh.write(json.dumps(record, sort_keys=True, ensure_ascii=False) + "\n")
+            proofs.append(record)
+        except Exception as exc:  # noqa: BLE001 - fail-open on external TSA network blip
+            had_failure = True
+            logger.warning("RFC 3161 TSA anchoring unavailable for %s: %s", eid, exc)
+
+    tsa_status = "unavailable" if had_failure else "granted"
+    return proofs, tsa_status
 
 
 def run_cycle(
@@ -188,6 +327,10 @@ def run_cycle(
     fetch_obs: Callable[[], dict[str, Any]] = fetch_observation,
     fetch_kp_fn: Callable[[], dict[str, Any] | None] = fetch_kp,
     now: datetime | None = None,
+    tsa_dir: str | None = None,
+    tsa_index_path: str | None = None,
+    enable_tsa: bool = False,
+    request_tsa_fn: Callable[..., dict[str, Any]] = request_rfc3161_timestamp,
 ) -> dict[str, Any]:
     ok, _, _, errs = verify_chain(ledger_path)
     if not ok:
@@ -265,25 +408,62 @@ def run_cycle(
             for r in new:
                 fh.write(json.dumps(r, sort_keys=True, ensure_ascii=False) + "\n")
 
-    status = build_status(ledger_path, obs, kp, now_utc)
+    # 4. RFC 3161 external TSA anchoring (existing unanchored head + all newly appended entries)
+    tsa_proofs: list[dict[str, Any]] = []
+    tsa_status = "disabled"
+    if enable_tsa and tsa_dir and tsa_index_path:
+        targets: list[dict[str, Any]] = []
+        if entries:
+            targets.append(entries[-1])
+        targets.extend(new)
+        tsa_proofs, tsa_status = _anchor_entries(targets, tsa_dir, tsa_index_path, now_utc, request_tsa_fn)
+
+    status = build_status(
+        ledger_path,
+        obs,
+        kp,
+        now_utc,
+        tsa_index_path=tsa_index_path if enable_tsa else None,
+        tsa_status=tsa_status,
+    )
     os.makedirs(os.path.dirname(os.path.abspath(status_path)), exist_ok=True)
     with open(status_path, "w", encoding="utf-8") as fh:
         json.dump(status, fh, indent=2, ensure_ascii=False)
         fh.write("\n")
-    return {"appended": new, "status": status, "new_prediction": pred_rec}
+    return {"appended": new, "status": status, "new_prediction": pred_rec, "tsa_proofs": tsa_proofs, "tsa_status": tsa_status}
 
 
-def build_status(ledger_path: str, obs: dict[str, Any], kp: dict[str, Any] | None, now_utc: str) -> dict[str, Any]:
+def build_status(
+    ledger_path: str,
+    obs: dict[str, Any],
+    kp: dict[str, Any] | None,
+    now_utc: str,
+    *,
+    tsa_index_path: str | None = None,
+    tsa_status: str = "disabled",
+) -> dict[str, Any]:
     entries = read_ledger(ledger_path)
     preds = [e for e in entries if e.get("type") == "prediction"]
     vers = [e for e in entries if e.get("type") == "verification"]
     ok, count, head, _ = verify_chain(ledger_path)
     last = preds[-1] if preds else None
+
+    ledger_hashes = {e["entry_hash"] for e in entries if "entry_hash" in e}
+    tsa_records = [
+        r for r in read_tsa_index(tsa_index_path)
+        if r.get("status") == "granted" and r.get("entry_hash") in ledger_hashes
+    ]
+    tsa_anchored_count = len({r["entry_hash"] for r in tsa_records})
+    latest_tsa_proof = tsa_records[-1] if tsa_records else None
+
     return {
         "system": "SYNTROP live oracle",
         "updated_utc": now_utc,
         "latest_observation": {**obs, **({"kp": kp} if kp else {"kp": None})},
         "latest_prediction": last,
+        "latest_tsa_proof": latest_tsa_proof,
+        "tsa_anchored_count": tsa_anchored_count,
+        "tsa_status": tsa_status,
         "rolling_metrics": {
             "total_predictions": len(preds),
             "verified_count": len(vers),
@@ -292,6 +472,7 @@ def build_status(ledger_path: str, obs: dict[str, Any], kp: dict[str, Any] | Non
             "chain_valid": ok,
             "ledger_entries": count,
             "chain_head_hash": head,
+            "tsa_anchored_count": tsa_anchored_count,
         },
         "gnss_rtk_risk_level": last["gnss_rtk_risk_level"] if last else None,
         "honesty": "Baseline damped-persistence forecast; risk levels are heuristic thresholds. Metrics are computed only from verified ledger entries.",

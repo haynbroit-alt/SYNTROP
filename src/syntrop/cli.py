@@ -1,9 +1,10 @@
-"""Command-line interface for SYNTROP verification, NOAA GloTEC stats, and economics."""
+"""Command-line interface for SYNTROP verification, GloTEC, economics, and live oracle."""
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from dataclasses import asdict
 from typing import Sequence
@@ -97,17 +98,40 @@ def _cmd_economics(args: argparse.Namespace) -> int:
 
 
 def _cmd_oracle_cycle(args: argparse.Namespace) -> int:
-    res = _oracle.run_cycle(args.ledger, args.status)
+    res = _oracle.run_cycle(
+        args.ledger,
+        args.status,
+        tsa_dir=args.tsa_dir,
+        tsa_index_path=args.tsa_index,
+        enable_tsa=not args.no_tsa,
+    )
     st = res["status"]
-    print(json.dumps({"appended": len(res["appended"]), "latest_prediction": st["latest_prediction"],
-                      "rolling_metrics": st["rolling_metrics"]}, indent=2, ensure_ascii=False))
+    print(json.dumps({
+        "appended": len(res["appended"]),
+        "tsa_anchored_new": len(res["tsa_proofs"]),
+        "tsa_status": res["tsa_status"],
+        "latest_prediction": st["latest_prediction"],
+        "latest_tsa_proof": st["latest_tsa_proof"],
+        "rolling_metrics": st["rolling_metrics"],
+    }, indent=2, ensure_ascii=False))
     return 0 if st["rolling_metrics"]["chain_valid"] else 1
 
 
 def _cmd_oracle_verify(args: argparse.Namespace) -> int:
     ok, count, head, errors = _oracle.verify_chain(args.ledger)
-    print(json.dumps({"chain_valid": ok, "entries": count, "head_hash": head, "errors": errors}, indent=2))
-    return 0 if ok else 1
+    tsa_ok, tsa_count, tsa_errors = True, 0, []
+    if not args.no_tsa and args.tsa_index and os.path.exists(args.tsa_index):
+        tsa_ok, tsa_count, tsa_errors = _oracle.verify_tsa_index(args.ledger, args.tsa_index, args.tsa_dir)
+    print(json.dumps({
+        "chain_valid": ok,
+        "entries": count,
+        "head_hash": head,
+        "errors": errors,
+        "tsa_valid": tsa_ok,
+        "tsa_verified_count": tsa_count,
+        "tsa_errors": tsa_errors,
+    }, indent=2))
+    return 0 if (ok and tsa_ok) else 1
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -141,10 +165,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_oc = sub.add_parser("oracle-cycle", help="Run one live oracle cycle (score due predictions, emit +3h forecast)")
     p_oc.add_argument("--ledger", default="data/live_ledger.jsonl")
     p_oc.add_argument("--status", default="data/live_status.json")
+    p_oc.add_argument("--tsa-dir", default="data/tsa")
+    p_oc.add_argument("--tsa-index", default="data/live_tsa_index.jsonl")
+    p_oc.add_argument("--no-tsa", action="store_true", help="Disable RFC 3161 external TSA timestamping")
     p_oc.set_defaults(func=_cmd_oracle_cycle)
 
-    p_ov = sub.add_parser("oracle-verify", help="Verify the SHA-256 hash chain of the live ledger")
+    p_ov = sub.add_parser("oracle-verify", help="Verify the SHA-256 hash chain and RFC 3161 TSA proofs of the live ledger")
     p_ov.add_argument("--ledger", default="data/live_ledger.jsonl")
+    p_ov.add_argument("--tsa-dir", default="data/tsa")
+    p_ov.add_argument("--tsa-index", default="data/live_tsa_index.jsonl")
+    p_ov.add_argument("--no-tsa", action="store_true", help="Skip RFC 3161 TSA proof verification")
     p_ov.set_defaults(func=_cmd_oracle_verify)
 
     return parser
