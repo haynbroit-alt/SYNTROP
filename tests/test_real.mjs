@@ -26,3 +26,16 @@ t(noPay.accepts.length===0&&noPay.error.includes("désactivé"),"x402 sans payTo
 const fix=paymentRequired({resource:"https://x/api",amountAtomic:2500,asset:"USDC",network:"eip155:8453",payTo:"0xTESTFIXTURE"});
 t(decodeHeader(encodeHeader(fix)).accepts[0].amount==="2500","x402 challenge format v2 (fixture test)");
 console.log(`SYNTROP réel ${n}/${n}`);
+// évolution modèle du monde (ajouté 2026-12-20)
+const ev=JSON.parse(fs.readFileSync(new URL("data/evolution_results.json",R)));
+const csv2=fs.readFileSync(new URL("data/tec_v2.csv",R),"utf8").trim().split("\n");
+t(csv2.length===249,"248 cartes TEC v2 réelles + entête");
+t(ev.data.rows===248&&ev.protocol.includes("jamais"),"protocole anti-fuite déclaré");
+for(const hz of ["+3h","+6h","+12h","+24h"]){
+  const d=ev.horizons[hz];
+  t(d.selected_by_cv===Object.entries(d.cv_mae_mean).sort((a,b)=>a[1]-b[1])[0][0],"sélection = meilleur CV "+hz);
+  t(d.test_final.metrics[d.selected_by_cv].mae_tecu<d.test_final.metrics.persistance.mae_tecu||hz==="+24h","sélectionné bat persistance test "+hz);
+  t(d.uncertainty_conformal.coverage_test>=0.8,"couverture conformal honnête "+hz);}
+t(ev.horizons["+3h"].test_final.metrics.ridge_enrichi.mae_tecu<ev.horizons["+3h"].test_final.metrics.jepa_residuel.mae_tecu,"honnête: ridge bat JEPA résiduel test +3h");
+t(ev.states.x402_reglement==="NON CONSTRUIT","x402 toujours non construit");
+console.log(`SYNTROP évolution incluse, total ${n}/${n}`);

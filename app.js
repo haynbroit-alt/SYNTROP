@@ -61,6 +61,9 @@ document.querySelectorAll("[data-p]").forEach(b=>b.onclick=async()=>{
    line(body,`Test jamais vu : JEPA MAE ${st.test_unseen.jepa.mae_tecu} · persistance ${st.test_unseen.persistence.mae_tecu} · ridge ${st.test_unseen.ridge_direct.mae_tecu} TECU`);
    line(body,`Énergie libre test moyenne ${st.free_energy.test_mean_F}, anomalies ${st.free_energy.test_anomalies}/${st.free_energy.test_n}`);
    line(body,`Registre signé : ${st.ledger_last_hash}`,true);
+   if(st.evolution?.horizons){const e=st.evolution.horizons["+3h"];
+    line(body,`Évolution +3h : sélection CV ${e.selected_by_cv}, test MAE ${e.test_mae_selected} · ridge enrichi ${e.test_mae_ridge_enrichi} · JEPA résiduel ${e.test_mae_jepa_residuel} TECU`,true);
+    line(body,st.evolution.honesty,true);}
    line(body,"x402 : règlement NON CONSTRUIT, aucun paiement sans autorisation.",true);});return;}catch{}
   show("Est-ce rentable ?",body=>{
    const sel=document.createElement("select");sel.setAttribute("aria-label","Type de nœud");

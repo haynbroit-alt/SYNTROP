@@ -1,0 +1,15 @@
+{
+  "source": "NOAA SWPC GloTEC geojson_2d_urt",
+  "index_url": "https://services.swpc.noaa.gov/products/glotec/geojson_2d_urt.json",
+  "cell_lon_lat": [
+    2.5,
+    43.75
+  ],
+  "rows": 248,
+  "from": "2026-11-19T09:05:00Z",
+  "to": "2026-12-20T06:05:00Z",
+  "gaps_3h": [],
+  "neigh_n_min": 8,
+  "neigh_n_max": 8,
+  "note": "Assimilation GNSS, pas mesure brute locale. Voisinage 3x3 autour cellule."
+}

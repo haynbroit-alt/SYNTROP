@@ -1,0 +1,548 @@
+{
+  "generated": "2026-12-20T07:27:09Z",
+  "data": {
+    "rows": 248,
+    "from": "2026-11-19T09:05:00Z",
+    "to": "2026-12-20T06:05:00Z",
+    "source": "NOAA GloTEC v2 voisinage 3x3 + Kp GFZ"
+  },
+  "protocol": "test final 20% jamais utilisé pour sélection; walk-forward 4 folds pré-test, purge=horizon; climatologie/normalisation train-fold seulement",
+  "horizons": {
+    "+3h": {
+      "cv_mae_mean": {
+        "persistance": 3.7627,
+        "climatologie": 1.6776,
+        "ridge_v1": 1.9296,
+        "ridge_enrichi": 1.4188,
+        "ridge_residuel_clim": 1.3776,
+        "jepa_v1": 1.9678,
+        "jepa_residuel": 1.4666,
+        "ensemble_ridge_jepa": 1.3446
+      },
+      "cv_folds_mae": {
+        "persistance": [
+          3.9589,
+          4.3033,
+          3.5203,
+          3.2684
+        ],
+        "climatologie": [
+          2.4246,
+          1.7304,
+          1.1972,
+          1.3582
+        ],
+        "ridge_v1": [
+          2.2375,
+          2.3145,
+          1.8488,
+          1.3176
+        ],
+        "ridge_enrichi": [
+          1.4731,
+          1.6384,
+          1.5348,
+          1.0287
+        ],
+        "ridge_residuel_clim": [
+          1.1624,
+          1.5743,
+          1.4497,
+          1.324
+        ],
+        "jepa_v1": [
+          2.0748,
+          1.9395,
+          1.9771,
+          1.8799
+        ],
+        "jepa_residuel": [
+          1.7972,
+          1.4434,
+          1.2139,
+          1.412
+        ],
+        "ensemble_ridge_jepa": [
+          1.5842,
+          1.4814,
+          1.354,
+          0.9588
+        ]
+      },
+      "selected_by_cv": "ensemble_ridge_jepa",
+      "test_final": {
+        "from": "2026-12-14T12:05:00Z",
+        "to": "2026-12-20T06:05:00Z",
+        "metrics": {
+          "persistance": {
+            "mae_tecu": 2.7661,
+            "rmse_tecu": 3.4903,
+            "bias_tecu": 0.2051,
+            "n": 47
+          },
+          "climatologie": {
+            "mae_tecu": 2.2642,
+            "rmse_tecu": 2.868,
+            "bias_tecu": 0.2525,
+            "n": 47
+          },
+          "ridge_v1": {
+            "mae_tecu": 1.7795,
+            "rmse_tecu": 2.1664,
+            "bias_tecu": -0.6811,
+            "n": 47
+          },
+          "ridge_enrichi": {
+            "mae_tecu": 1.2073,
+            "rmse_tecu": 1.4787,
+            "bias_tecu": -0.2526,
+            "n": 47
+          },
+          "ridge_residuel_clim": {
+            "mae_tecu": 1.7656,
+            "rmse_tecu": 2.4034,
+            "bias_tecu": 0.5674,
+            "n": 47
+          },
+          "jepa_v1": {
+            "mae_tecu": 2.3018,
+            "rmse_tecu": 2.841,
+            "bias_tecu": 0.2426,
+            "n": 47
+          },
+          "jepa_residuel": {
+            "mae_tecu": 1.9514,
+            "rmse_tecu": 2.4281,
+            "bias_tecu": -0.0821,
+            "n": 47
+          },
+          "ensemble_ridge_jepa": {
+            "mae_tecu": 1.3083,
+            "rmse_tecu": 1.6581,
+            "bias_tecu": -0.1674,
+            "n": 47
+          }
+        }
+      },
+      "uncertainty_conformal": {
+        "q90_abs_tecu": 2.6926,
+        "coverage_test": 0.8936,
+        "sigma_cv_tecu": 1.6211
+      },
+      "free_energy": {
+        "test_mean_F": 1.0062,
+        "cv_q95_F": 2.0009,
+        "test_anomalies": 5,
+        "test_n": 47,
+        "cusum_surprise_final": 3.5052
+      }
+    },
+    "+6h": {
+      "cv_mae_mean": {
+        "persistance": 6.136,
+        "climatologie": 1.7034,
+        "ridge_v1": 1.6875,
+        "ridge_enrichi": 1.5517,
+        "ridge_residuel_clim": 1.6431,
+        "jepa_v1": 2.119,
+        "jepa_residuel": 2.0003,
+        "ensemble_ridge_jepa": 1.6798
+      },
+      "cv_folds_mae": {
+        "persistance": [
+          6.428,
+          6.9803,
+          5.8283,
+          5.3074
+        ],
+        "climatologie": [
+          2.4524,
+          1.8089,
+          1.2027,
+          1.3498
+        ],
+        "ridge_v1": [
+          1.8533,
+          1.9741,
+          1.5235,
+          1.3993
+        ],
+        "ridge_enrichi": [
+          1.8641,
+          1.6631,
+          1.2723,
+          1.4072
+        ],
+        "ridge_residuel_clim": [
+          1.8241,
+          1.8235,
+          1.3932,
+          1.5317
+        ],
+        "jepa_v1": [
+          1.8082,
+          2.4726,
+          1.8826,
+          2.3127
+        ],
+        "jepa_residuel": [
+          2.7856,
+          2.0529,
+          1.6153,
+          1.5472
+        ],
+        "ensemble_ridge_jepa": [
+          2.2217,
+          1.7498,
+          1.3045,
+          1.4432
+        ]
+      },
+      "selected_by_cv": "ridge_enrichi",
+      "test_final": {
+        "from": "2026-12-14T12:05:00Z",
+        "to": "2026-12-20T06:05:00Z",
+        "metrics": {
+          "persistance": {
+            "mae_tecu": 4.1763,
+            "rmse_tecu": 5.5253,
+            "bias_tecu": 0.2233,
+            "n": 47
+          },
+          "climatologie": {
+            "mae_tecu": 2.273,
+            "rmse_tecu": 2.8734,
+            "bias_tecu": 0.2392,
+            "n": 47
+          },
+          "ridge_v1": {
+            "mae_tecu": 1.8691,
+            "rmse_tecu": 2.3941,
+            "bias_tecu": -0.7295,
+            "n": 47
+          },
+          "ridge_enrichi": {
+            "mae_tecu": 1.0317,
+            "rmse_tecu": 1.3288,
+            "bias_tecu": -0.0274,
+            "n": 47
+          },
+          "ridge_residuel_clim": {
+            "mae_tecu": 1.957,
+            "rmse_tecu": 2.603,
+            "bias_tecu": 0.52,
+            "n": 47
+          },
+          "jepa_v1": {
+            "mae_tecu": 2.4605,
+            "rmse_tecu": 3.0192,
+            "bias_tecu": 0.785,
+            "n": 47
+          },
+          "jepa_residuel": {
+            "mae_tecu": 2.1094,
+            "rmse_tecu": 2.7094,
+            "bias_tecu": 0.2714,
+            "n": 47
+          },
+          "ensemble_ridge_jepa": {
+            "mae_tecu": 1.4598,
+            "rmse_tecu": 1.8194,
+            "bias_tecu": 0.122,
+            "n": 47
+          }
+        }
+      },
+      "uncertainty_conformal": {
+        "q90_abs_tecu": 3.0487,
+        "coverage_test": 0.9787,
+        "sigma_cv_tecu": 1.9085
+      },
+      "free_energy": {
+        "test_mean_F": 0.8887,
+        "cv_q95_F": 2.8164,
+        "test_anomalies": 0,
+        "test_n": 47,
+        "cusum_surprise_final": 0.0
+      }
+    },
+    "+12h": {
+      "cv_mae_mean": {
+        "persistance": 7.9339,
+        "climatologie": 1.728,
+        "ridge_v1": 1.4997,
+        "ridge_enrichi": 1.5689,
+        "ridge_residuel_clim": 1.6446,
+        "jepa_v1": 2.0333,
+        "jepa_residuel": 1.7105,
+        "ensemble_ridge_jepa": 1.557
+      },
+      "cv_folds_mae": {
+        "persistance": [
+          8.3557,
+          8.9951,
+          7.8989,
+          6.4861
+        ],
+        "climatologie": [
+          2.4631,
+          1.874,
+          1.233,
+          1.3418
+        ],
+        "ridge_v1": [
+          2.2666,
+          1.1935,
+          1.1399,
+          1.3987
+        ],
+        "ridge_enrichi": [
+          2.5187,
+          1.1363,
+          1.3244,
+          1.2961
+        ],
+        "ridge_residuel_clim": [
+          2.636,
+          1.3321,
+          1.1743,
+          1.4362
+        ],
+        "jepa_v1": [
+          2.6878,
+          2.0632,
+          1.8356,
+          1.5466
+        ],
+        "jepa_residuel": [
+          2.9771,
+          1.343,
+          1.1198,
+          1.402
+        ],
+        "ensemble_ridge_jepa": [
+          2.7464,
+          1.1035,
+          1.1461,
+          1.2321
+        ]
+      },
+      "selected_by_cv": "ridge_v1",
+      "test_final": {
+        "from": "2026-12-14T12:05:00Z",
+        "to": "2026-12-20T06:05:00Z",
+        "metrics": {
+          "persistance": {
+            "mae_tecu": 4.5762,
+            "rmse_tecu": 5.7616,
+            "bias_tecu": 0.2752,
+            "n": 47
+          },
+          "climatologie": {
+            "mae_tecu": 2.282,
+            "rmse_tecu": 2.8838,
+            "bias_tecu": 0.2257,
+            "n": 47
+          },
+          "ridge_v1": {
+            "mae_tecu": 1.3649,
+            "rmse_tecu": 1.667,
+            "bias_tecu": 0.2179,
+            "n": 47
+          },
+          "ridge_enrichi": {
+            "mae_tecu": 1.1595,
+            "rmse_tecu": 1.4289,
+            "bias_tecu": 0.1524,
+            "n": 47
+          },
+          "ridge_residuel_clim": {
+            "mae_tecu": 2.071,
+            "rmse_tecu": 2.7892,
+            "bias_tecu": 0.561,
+            "n": 47
+          },
+          "jepa_v1": {
+            "mae_tecu": 2.0139,
+            "rmse_tecu": 2.5682,
+            "bias_tecu": 0.5882,
+            "n": 47
+          },
+          "jepa_residuel": {
+            "mae_tecu": 2.0194,
+            "rmse_tecu": 2.6916,
+            "bias_tecu": 0.6002,
+            "n": 47
+          },
+          "ensemble_ridge_jepa": {
+            "mae_tecu": 1.5304,
+            "rmse_tecu": 1.8935,
+            "bias_tecu": 0.3763,
+            "n": 47
+          }
+        }
+      },
+      "uncertainty_conformal": {
+        "q90_abs_tecu": 2.9916,
+        "coverage_test": 0.9362,
+        "sigma_cv_tecu": 1.8905
+      },
+      "free_energy": {
+        "test_mean_F": 1.0256,
+        "cv_q95_F": 2.7491,
+        "test_anomalies": 0,
+        "test_n": 47,
+        "cusum_surprise_final": 0.0
+      }
+    },
+    "+24h": {
+      "cv_mae_mean": {
+        "persistance": 1.5733,
+        "climatologie": 1.7676,
+        "ridge_v1": 1.7371,
+        "ridge_enrichi": 1.7089,
+        "ridge_residuel_clim": 1.759,
+        "jepa_v1": 2.6303,
+        "jepa_residuel": 1.7835,
+        "ensemble_ridge_jepa": 1.6968
+      },
+      "cv_folds_mae": {
+        "persistance": [
+          1.9452,
+          1.6436,
+          1.2299,
+          1.4745
+        ],
+        "climatologie": [
+          2.5267,
+          1.8498,
+          1.309,
+          1.3851
+        ],
+        "ridge_v1": [
+          3.0603,
+          1.6665,
+          1.0978,
+          1.1237
+        ],
+        "ridge_enrichi": [
+          2.7553,
+          1.6546,
+          1.0678,
+          1.358
+        ],
+        "ridge_residuel_clim": [
+          2.6829,
+          1.6168,
+          1.0247,
+          1.7116
+        ],
+        "jepa_v1": [
+          4.1167,
+          2.0333,
+          2.5189,
+          1.8524
+        ],
+        "jepa_residuel": [
+          2.961,
+          1.5212,
+          1.2275,
+          1.4243
+        ],
+        "ensemble_ridge_jepa": [
+          2.8503,
+          1.484,
+          1.0749,
+          1.3779
+        ]
+      },
+      "selected_by_cv": "persistance",
+      "test_final": {
+        "from": "2026-12-14T15:05:00Z",
+        "to": "2026-12-20T06:05:00Z",
+        "metrics": {
+          "persistance": {
+            "mae_tecu": 1.5359,
+            "rmse_tecu": 1.8312,
+            "bias_tecu": 0.4142,
+            "n": 46
+          },
+          "climatologie": {
+            "mae_tecu": 2.3065,
+            "rmse_tecu": 2.9197,
+            "bias_tecu": 0.2921,
+            "n": 46
+          },
+          "ridge_v1": {
+            "mae_tecu": 1.607,
+            "rmse_tecu": 1.8483,
+            "bias_tecu": -0.1045,
+            "n": 46
+          },
+          "ridge_enrichi": {
+            "mae_tecu": 1.5018,
+            "rmse_tecu": 1.7917,
+            "bias_tecu": -0.1115,
+            "n": 46
+          },
+          "ridge_residuel_clim": {
+            "mae_tecu": 2.0149,
+            "rmse_tecu": 2.4837,
+            "bias_tecu": 0.5899,
+            "n": 46
+          },
+          "jepa_v1": {
+            "mae_tecu": 2.5644,
+            "rmse_tecu": 3.3721,
+            "bias_tecu": -1.3082,
+            "n": 46
+          },
+          "jepa_residuel": {
+            "mae_tecu": 2.1914,
+            "rmse_tecu": 2.7811,
+            "bias_tecu": 0.3732,
+            "n": 46
+          },
+          "ensemble_ridge_jepa": {
+            "mae_tecu": 1.8039,
+            "rmse_tecu": 2.1792,
+            "bias_tecu": 0.1308,
+            "n": 46
+          }
+        }
+      },
+      "uncertainty_conformal": {
+        "q90_abs_tecu": 3.3819,
+        "coverage_test": 0.913,
+        "sigma_cv_tecu": 1.994
+      },
+      "free_energy": {
+        "test_mean_F": 1.1118,
+        "cv_q95_F": 2.5201,
+        "test_anomalies": 3,
+        "test_n": 46,
+        "cusum_surprise_final": 0.4715
+      }
+    }
+  },
+  "autonomy": {
+    "policy": "score=q90/(1+|MAE_cv_jepa_residuel-meilleur_CV|); aucune dépense/publication/paiement",
+    "scores": {
+      "+3h": 2.3998,
+      "+6h": 2.1046,
+      "+12h": 2.4708,
+      "+24h": 2.7945
+    },
+    "next_experiment_horizon": "+24h",
+    "next_experiment": "densifier perception (cadence 1h) et réentraîner JEPA résiduel sur cet horizon, sélection CV inchangée"
+  },
+  "states": {
+    "perception_tec_v2": "OPÉRATIONNEL",
+    "modele_monde": "EN TEST",
+    "anticipation_multi_horizon": "EN TEST",
+    "energie_libre": "EN TEST",
+    "autonomie_controlee": "EN TEST",
+    "x402_reglement": "NON CONSTRUIT",
+    "validation_independante": "NON CONSTRUIT"
+  }
+}
