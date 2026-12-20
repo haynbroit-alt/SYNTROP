@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "syntrop"
+version = "0.1.0"
+description = "SYNTROP — Non-human cyber-physical AI node verification, NOAA GloTEC ionosphere stats, and transparent unit-economics stress-testing."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "NOVARYS" }]
+keywords = ["syntrop", "cyber-physical", "ionosphere", "glotec", "jepa", "active-inference", "edge-ai", "depin"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+crypto = ["cryptography>=42.0"]
+
+[project.scripts]
+syntrop = "syntrop.cli:main"
+syntrop-verify = "syntrop.cli:main_status"
+syntrop-glotec = "syntrop.cli:main_glotec"
+syntrop-econ = "syntrop.cli:main_economics"
+
+[project.urls]
+Homepage = "https://syntrop.lasto.workers.dev/"
+Repository = "https://github.com/haynbroit-alt/syntrop"
+"Hugging Face Space" = "https://huggingface.co/spaces/novarys-data/syntrop"
+"Hugging Face Dataset" = "https://huggingface.co/datasets/novarys-data/syntrop-ionosphere-ledger"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
