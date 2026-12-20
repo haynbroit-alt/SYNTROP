@@ -21,13 +21,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run oracle cycle (NOAA GloTEC + Kp, score due predictions, emit +3h forecast)
-        run: PYTHONPATH=src python3 -m syntrop oracle-cycle --ledger data/live_ledger.jsonl --status data/live_status.json
-      - name: Verify hash chain
-        run: PYTHONPATH=src python3 -m syntrop oracle-verify --ledger data/live_ledger.jsonl
-      - name: Commit ledger if changed
+      - name: Run oracle cycle (NOAA GloTEC + Kp, score due predictions, emit +3h forecast, RFC 3161 TSA)
+        run: PYTHONPATH=src python3 -m syntrop oracle-cycle --ledger data/live_ledger.jsonl --status data/live_status.json --tsa-dir data/tsa --tsa-index data/live_tsa_index.jsonl
+      - name: Verify hash chain and RFC 3161 TSA proofs
+        run: PYTHONPATH=src python3 -m syntrop oracle-verify --ledger data/live_ledger.jsonl --tsa-dir data/tsa --tsa-index data/live_tsa_index.jsonl
+      - name: Commit ledger and TSA proofs if changed
         run: |
           git config user.name "syntrop-oracle[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/live_ledger.jsonl data/live_status.json
+          mkdir -p data/tsa
+          git add data/live_ledger.jsonl data/live_status.json data/live_tsa_index.jsonl data/tsa/
           git diff --cached --quiet || (git commit -m "oracle: live cycle $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]" && git pull --rebase origin main && git push origin HEAD:main)
