@@ -1,9 +1,9 @@
 {
   "system": "SYNTROP live oracle",
-  "updated_utc": "2026-12-29T23:37:47Z",
+  "updated_utc": "2026-12-30T06:24:31Z",
   "latest_observation": {
-    "observed_utc": "2026-12-29T23:15:00Z",
-    "source_url": "https://services.swpc.noaa.gov/products/glotec/geojson_2d_urt/glotec_icao_20261229T231500Z.geojson",
+    "observed_utc": "2026-12-30T05:55:00Z",
+    "source_url": "https://services.swpc.noaa.gov/products/glotec/geojson_2d_urt/glotec_icao_20261230T055500Z.geojson",
     "cell_requested": [
       2.5,
       43.75
@@ -13,16 +13,16 @@
       43.75
     ],
     "cell_exact": true,
-    "tec_tecu": 9.0473,
+    "tec_tecu": 7.6314,
     "global": {
-      "mean_tecu": 15.4994,
-      "p95_tecu": 41.5374,
-      "max_tecu": 58.7746,
+      "mean_tecu": 15.8987,
+      "p95_tecu": 38.2762,
+      "max_tecu": 49.2015,
       "valid_points": 5184
     },
     "kp": {
-      "kp_index": 3.0,
-      "kp_time_tag": "2026-12-29T18:00:00",
+      "kp_index": 3.33,
+      "kp_time_tag": "2026-12-30T03:00:00",
       "kp_source": "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json"
     }
   },
@@ -31,59 +31,59 @@
       2.5,
       43.75
     ],
-    "cycle": 29,
-    "dtec_dt_per_hr": -0.7016,
-    "entry_hash": "e20fecb9b8060c2c8ecd3fe06c7956bd311d13accf6e225f48f8b9091a6e9727",
+    "cycle": 30,
+    "dtec_dt_per_hr": -0.2124,
+    "entry_hash": "2c15519067c0f69f54ddada649ff656c5b15581e3fc0a816cd30b63676f49844",
     "global": {
-      "max_tecu": 58.7746,
-      "mean_tecu": 15.4994,
-      "p95_tecu": 41.5374,
+      "max_tecu": 49.2015,
+      "mean_tecu": 15.8987,
+      "p95_tecu": 38.2762,
       "valid_points": 5184
     },
     "gnss_rtk_risk_level": "LOW",
-    "issued_from_observation_utc": "2026-12-29T23:15:00Z",
-    "issued_utc": "2026-12-29T23:37:47Z",
-    "kp_index": 3.0,
-    "kp_time_tag": "2026-12-29T18:00:00",
+    "issued_from_observation_utc": "2026-12-30T05:55:00Z",
+    "issued_utc": "2026-12-30T06:24:31Z",
+    "kp_index": 3.33,
+    "kp_time_tag": "2026-12-30T03:00:00",
     "model": "predicted = max(0, tec_now + 0.5 * dtec_dt_per_hr * 3)  [damped persistence baseline]",
-    "observed_tec_tecu": 9.0473,
-    "predicted_tec_tecu": 7.9949,
-    "prediction_id": "P00029-2026-12-29T23:15:00Z",
-    "prev_hash": "53f1750958d2a2cf2cd2df6cb81899d5e2b6ee681f10d65bf400fa0a200d1e8f",
+    "observed_tec_tecu": 7.6314,
+    "predicted_tec_tecu": 7.3128,
+    "prediction_id": "P00030-2026-12-30T05:55:00Z",
+    "prev_hash": "1a9578893899b1f48bfeb3d6c9630a63b9bfb84a7412a4aaf5a1b03d584f505b",
     "slope_basis": {
       "bootstrap": false,
-      "hours": 6.5,
-      "prev_observation_utc": "2026-12-29T16:45:00Z"
+      "hours": 6.667,
+      "prev_observation_utc": "2026-12-29T23:15:00Z"
     },
-    "source_url": "https://services.swpc.noaa.gov/products/glotec/geojson_2d_urt/glotec_icao_20261229T231500Z.geojson",
-    "target_utc": "2026-12-30T02:15:00Z",
+    "source_url": "https://services.swpc.noaa.gov/products/glotec/geojson_2d_urt/glotec_icao_20261230T055500Z.geojson",
+    "target_utc": "2026-12-30T08:55:00Z",
     "type": "prediction",
     "uncertainty_band_tecu": 2.54
   },
   "latest_tsa_proof": {
-    "anchored_utc": "2026-12-29T23:37:47Z",
-    "entry_hash": "e20fecb9b8060c2c8ecd3fe06c7956bd311d13accf6e225f48f8b9091a6e9727",
-    "entry_id": "P00029-2026-12-29T231500Z",
+    "anchored_utc": "2026-12-30T06:24:31Z",
+    "entry_hash": "2c15519067c0f69f54ddada649ff656c5b15581e3fc0a816cd30b63676f49844",
+    "entry_id": "P00030-2026-12-30T055500Z",
     "entry_type": "prediction",
-    "prediction_id": "P00029-2026-12-29T23:15:00Z",
+    "prediction_id": "P00030-2026-12-30T05:55:00Z",
     "provider": "freetsa",
     "status": "granted",
-    "tsa_gen_time_utc": "2026-12-29T23:37:48.32Z",
+    "tsa_gen_time_utc": "2026-12-30T06:24:32.722Z",
     "tsa_url": "https://freetsa.org/tsr",
-    "tsr_path": "data/tsa/P00029-2026-12-29T231500Z.tsr",
-    "tsr_sha256": "0ee05b435970f9d6af269925657ba66031cb964537f2ab9fa43ce69999e07387"
+    "tsr_path": "data/tsa/P00030-2026-12-30T055500Z.tsr",
+    "tsr_sha256": "281ec71cab875a048ce1a4faf30b2eba8a01508ad11e7c3cfce77d1d29e53eab"
   },
-  "tsa_anchored_count": 57,
+  "tsa_anchored_count": 59,
   "tsa_status": "granted",
   "rolling_metrics": {
-    "total_predictions": 29,
-    "verified_count": 28,
-    "rolling_mae_tecu": 5.4912,
-    "band_hit_rate": 0.2857,
+    "total_predictions": 30,
+    "verified_count": 29,
+    "rolling_mae_tecu": 5.3143,
+    "band_hit_rate": 0.3103,
     "chain_valid": true,
-    "ledger_entries": 57,
-    "chain_head_hash": "e20fecb9b8060c2c8ecd3fe06c7956bd311d13accf6e225f48f8b9091a6e9727",
-    "tsa_anchored_count": 57
+    "ledger_entries": 59,
+    "chain_head_hash": "2c15519067c0f69f54ddada649ff656c5b15581e3fc0a816cd30b63676f49844",
+    "tsa_anchored_count": 59
   },
   "gnss_rtk_risk_level": "LOW",
   "honesty": "Baseline damped-persistence forecast; risk levels are heuristic thresholds. Metrics are computed only from verified ledger entries."
